@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NurseSphere — Nursing Education Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ── TOKENS ─────────────────────────────────────────── */
+    :root {
+      --navy:    #0A1628;
+      --navy-2:  #0F2040;
+      --navy-3:  #162B50;
+      --teal:    #00B4D8;
+      --teal-d:  #0096B7;
+      --green:   #06D6A0;
+      --purple:  #7B2FBE;
+      --orange:  #FF6B35;
+      --white:   #FFFFFF;
+      --grey-50: #F0F4F8;
+      --grey-100:#DDE4EE;
+      --grey-300:#94A3B8;
+      --grey-500:#64748B;
+      --grey-700:#334155;
+      --text:    #1E293B;
+      --sidebar: 280px;
+      --topbar:  64px;
+      --radius:  12px;
+      --shadow:  0 4px 24px rgba(0,0,0,.10);
+    }
+
+    /* ── RESET ──────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: var(--grey-50); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+    a { color: inherit; text-decoration: none; }
+    button { cursor: pointer; border: none; background: none; font-family: inherit; }
+    ul { list-style: none; }
+    h1,h2,h3,h4,h5 { font-family: 'Montserrat', sans-serif; }
+
+    /* ── TOP BAR ────────────────────────────────────────── */
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; height: var(--topbar);
+      background: var(--navy); z-index: 100;
+      display: flex; align-items: center; gap: 16px;
+      padding: 0 24px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .topbar__hamburger {
+      display: none; color: white; font-size: 22px; padding: 6px;
+    }
+    .topbar__logo {
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'Montserrat', sans-serif; font-weight: 800;
+      font-size: 20px; color: var(--white);
+      white-space: nowrap;
+    }
+    .topbar__logo span { color: var(--teal); }
+    .topbar__logo-icon { font-size: 26px; }
+    .topbar__search {
+      flex: 1; max-width: 520px; margin: 0 auto;
+      position: relative;
+    }
+    .topbar__search input {
+      width: 100%; padding: 10px 16px 10px 42px;
+      background: rgba(255,255,255,.08);
+      border: 1.5px solid rgba(255,255,255,.12);
+      border-radius: 100px; color: white; font-size: 14px;
+      outline: none; transition: border .2s, background .2s;
+      font-family: 'Inter', sans-serif;
+    }
+    .topbar__search input::placeholder { color: var(--grey-300); }
+    .topbar__search input:focus { border-color: var(--teal); background: rgba(255,255,255,.12); }
+    .topbar__search-icon {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      color: var(--grey-300); font-size: 15px; pointer-events: none;
+    }
+    .topbar__right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+    .topbar__badge {
+      background: var(--teal); color: var(--navy); font-family: 'Montserrat', sans-serif;
+      font-weight: 700; font-size: 11px; padding: 4px 10px; border-radius: 100px;
+    }
+
+    /* ── LAYOUT ─────────────────────────────────────────── */
+    .layout { display: flex; margin-top: var(--topbar); min-height: calc(100vh - var(--topbar)); }
+
+    /* ── SIDEBAR ────────────────────────────────────────── */
+    .sidebar {
+      width: var(--sidebar); flex-shrink: 0;
+      background: var(--navy-2); min-height: 100%;
+      position: fixed; top: var(--topbar); bottom: 0; left: 0;
+      overflow-y: auto; z-index: 90;
+      border-right: 1px solid rgba(255,255,255,.07);
+      transition: transform .3s;
+      scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.1) transparent;
+    }
+    .sidebar::-webkit-scrollbar { width: 4px; }
+    .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 4px; }
+
+    .sidebar__section-label {
+      padding: 20px 20px 8px;
+      font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--grey-500);
+    }
+
+    /* Course tabs */
+    .course-tabs { padding: 8px 12px 4px; }
+    .course-tab {
+      display: flex; align-items: center; gap: 10px;
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      color: var(--grey-300); font-size: 13px; font-weight: 500;
+      transition: all .18s; margin-bottom: 2px; text-align: left;
+    }
+    .course-tab:hover { background: rgba(255,255,255,.06); color: white; }
+    .course-tab.active { background: rgba(0,180,216,.15); color: var(--teal); }
+    .course-tab__dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+      background: currentColor; opacity: .6;
+    }
+    .course-tab.active .course-tab__dot { opacity: 1; box-shadow: 0 0 6px currentColor; }
+    .course-tab__icon { font-size: 16px; }
+    .course-tab__info { flex: 1; }
+    .course-tab__name { display: block; }
+    .course-tab__duration { display: block; font-size: 10px; color: var(--grey-500); margin-top: 1px; }
+    .course-tab.active .course-tab__duration { color: rgba(0,180,216,.6); }
+
+    /* Semester list */
+    .sem-list { padding: 4px 12px 16px; }
+    .sem-item { margin-bottom: 2px; }
+    .sem-btn {
+      display: flex; align-items: center; gap: 8px; width: 100%;
+      padding: 8px 12px; border-radius: 8px; color: var(--grey-300);
+      font-size: 12.5px; font-weight: 500; transition: all .15s;
+      text-align: left;
+    }
+    .sem-btn:hover { background: rgba(255,255,255,.05); color: white; }
+    .sem-btn.active { background: rgba(255,255,255,.08); color: white; }
+    .sem-btn__pill {
+      background: rgba(255,255,255,.07); border-radius: 6px;
+      padding: 2px 8px; font-size: 10px; font-family: 'Montserrat', sans-serif;
+      font-weight: 700; flex-shrink: 0;
+    }
+    .sem-btn.active .sem-btn__pill { background: rgba(0,180,216,.25); color: var(--teal); }
+    .sem-subjects { padding-left: 12px; display: none; }
+    .sem-subjects.open { display: block; }
+    .subj-link {
+      display: block; padding: 7px 12px; border-radius: 7px;
+      font-size: 12px; color: var(--grey-500); transition: all .15s;
+      border-left: 2px solid transparent;
+    }
+    .subj-link:hover { color: var(--grey-300); border-left-color: rgba(255,255,255,.15); }
+    .subj-link.active { color: var(--teal); border-left-color: var(--teal); background: rgba(0,180,216,.06); }
+
+    /* ── MAIN CONTENT ───────────────────────────────────── */
+    .main {
+      margin-left: var(--sidebar); flex: 1;
+      display: flex; flex-direction: column;
+    }
+
+    /* Hero / course header */
+    .course-hero {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-3) 100%);
+      padding: 36px 32px 28px;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+    .course-hero__eyebrow {
+      font-size: 11px; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--teal); margin-bottom: 8px;
+    }
+    .course-hero__title {
+      font-family: 'Montserrat', sans-serif; font-size: 28px;
+      font-weight: 900; color: white; margin-bottom: 6px; line-height: 1.2;
+    }
+    .course-hero__desc { color: var(--grey-300); font-size: 14px; max-width: 560px; line-height: 1.6; }
+    .course-hero__meta { display: flex; gap: 16px; margin-top: 16px; }
+    .course-hero__chip {
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,.07); border-radius: 100px;
+      padding: 5px 12px; font-size: 12px; color: var(--grey-300);
+    }
+
+    /* Content area */
+    .content-area {
+      flex: 1; padding: 28px 24px;
+      max-width: 960px;
+    }
+
+    /* AdSense strip */
+    .adsense-strip {
+      background: white; border: 1.5px dashed var(--grey-100);
+      border-radius: var(--radius); padding: 16px 20px;
+      display: flex; align-items: center; justify-content: center;
+      gap: 12px; margin-bottom: 24px; min-height: 96px;
+    }
+    .adsense-strip__label {
+      font-size: 11px; font-weight: 600; color: var(--grey-300);
+      letter-spacing: 1px; text-transform: uppercase;
+    }
+    .adsense-strip__code {
+      background: var(--grey-50); border-radius: 6px; padding: 4px 10px;
+      font-size: 11px; font-family: monospace; color: var(--grey-500);
+    }
+
+    /* Semester section */
+    .sem-section { margin-bottom: 36px; }
+    .sem-section-title {
+      font-family: 'Montserrat', sans-serif; font-size: 18px; font-weight: 800;
+      color: var(--navy); margin-bottom: 16px; padding-bottom: 10px;
+      border-bottom: 2px solid var(--grey-100);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .sem-section-title::before {
+      content: ''; width: 4px; height: 20px; border-radius: 2px;
+      background: var(--teal); display: block;
+    }
+
+    /* Subject card */
+    .subject-card {
+      background: white; border-radius: var(--radius);
+      box-shadow: var(--shadow); margin-bottom: 20px;
+      border: 1.5px solid var(--grey-100); overflow: hidden;
+    }
+    .subject-card__header {
+      display: flex; align-items: center; gap: 14px;
+      padding: 18px 20px; cursor: pointer;
+      transition: background .15s;
+    }
+    .subject-card__header:hover { background: var(--grey-50); }
+    .subject-card__icon {
+      width: 42px; height: 42px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; flex-shrink: 0;
+    }
+    .subject-card__meta { flex: 1; }
+    .subject-card__name {
+      font-family: 'Montserrat', sans-serif; font-size: 15px; font-weight: 700;
+      color: var(--navy);
+    }
+    .subject-card__count { font-size: 12px; color: var(--grey-500); margin-top: 2px; }
+    .subject-card__toggle {
+      color: var(--grey-300); font-size: 18px; transition: transform .25s;
+    }
+    .subject-card.open .subject-card__toggle { transform: rotate(180deg); }
+    .subject-card__body { display: none; padding: 0 20px 16px; }
+    .subject-card.open .subject-card__body { display: block; }
+
+    /* Unit row */
+    .unit-row {
+      display: flex; align-items: flex-start; gap: 14px;
+      padding: 14px 0; border-top: 1px solid var(--grey-100);
+    }
+    .unit-row:first-child { border-top: none; }
+    .unit-row__num {
+      width: 28px; height: 28px; border-radius: 8px; background: var(--grey-50);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; color: var(--grey-500); flex-shrink: 0; margin-top: 2px;
+    }
+    .unit-row__content { flex: 1; }
+    .unit-row__title {
+      font-size: 13.5px; font-weight: 600; color: var(--navy); margin-bottom: 4px;
+    }
+    .unit-row__notes {
+      font-size: 12.5px; color: var(--grey-700); line-height: 1.6;
+    }
+    .unit-row__actions { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+    .btn-view {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 12px; border-radius: 7px; font-size: 12px; font-weight: 600;
+      background: var(--grey-50); color: var(--grey-700); border: 1px solid var(--grey-100);
+      transition: all .15s;
+    }
+    .btn-view:hover { background: rgba(0,180,216,.1); color: var(--teal); border-color: rgba(0,180,216,.3); }
+    .btn-download {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 12px; border-radius: 7px; font-size: 12px; font-weight: 600;
+      background: rgba(0,180,216,.1); color: var(--teal); border: 1px solid rgba(0,180,216,.2);
+      transition: all .15s;
+    }
+    .btn-download:hover { background: var(--teal); color: white; }
+
+    /* ── RIGHT RAIL ─────────────────────────────────────── */
+    .right-rail {
+      width: 240px; flex-shrink: 0; padding: 28px 16px 28px 0;
+    }
+    .rail-card {
+      background: white; border-radius: var(--radius); box-shadow: var(--shadow);
+      border: 1.5px solid var(--grey-100); margin-bottom: 16px; overflow: hidden;
+    }
+    .rail-card__title {
+      padding: 12px 14px 10px; font-family: 'Montserrat', sans-serif;
+      font-size: 12px; font-weight: 700; color: var(--grey-500);
+      letter-spacing: .8px; text-transform: uppercase;
+      border-bottom: 1px solid var(--grey-100);
+    }
+    .adsense-rail {
+      min-height: 250px; display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 6px;
+      background: linear-gradient(135deg, #f8fafc 0%, #f0f4f8 100%);
+    }
+    .adsense-rail__label {
+      font-size: 11px; font-weight: 600; color: var(--grey-300);
+      letter-spacing: 1px; text-transform: uppercase;
+    }
+    .adsense-rail__size { font-size: 11px; color: var(--grey-300); font-family: monospace; }
+    .rail-quick-links li a {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 14px; font-size: 13px; color: var(--grey-700);
+      border-bottom: 1px solid var(--grey-50); transition: all .15s;
+    }
+    .rail-quick-links li:last-child a { border-bottom: none; }
+    .rail-quick-links li a:hover { color: var(--teal); background: rgba(0,180,216,.04); }
+
+    /* ── SEARCH RESULTS ─────────────────────────────────── */
+    .search-results {
+      display: none; position: absolute; top: 100%; left: 0; right: 0;
+      background: var(--navy-2); border-radius: 12px; margin-top: 6px;
+      border: 1px solid rgba(255,255,255,.1); overflow: hidden;
+      max-height: 320px; overflow-y: auto; z-index: 200;
+      box-shadow: 0 20px 60px rgba(0,0,0,.4);
+    }
+    .search-results.show { display: block; }
+    .search-result-item {
+      padding: 12px 16px; cursor: pointer; transition: background .15s;
+      border-bottom: 1px solid rgba(255,255,255,.05);
+    }
+    .search-result-item:hover { background: rgba(255,255,255,.06); }
+    .search-result-item:last-child { border-bottom: none; }
+    .search-result-item__course {
+      font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .search-result-item__title { font-size: 13.5px; font-weight: 600; color: white; margin-bottom: 2px; }
+    .search-result-item__snippet { font-size: 11.5px; color: var(--grey-300); line-height: 1.5; }
+    .search-empty { padding: 20px 16px; text-align: center; color: var(--grey-500); font-size: 13px; }
+
+    /* ── NORCET BANNER ──────────────────────────────────── */
+    .norcet-banner {
+      background: linear-gradient(135deg, #FF6B35 0%, #FF8C42 100%);
+      border-radius: var(--radius); padding: 16px 18px;
+      margin-bottom: 16px; color: white;
+    }
+    .norcet-banner h4 { font-family: 'Montserrat', sans-serif; font-size: 13px; font-weight: 800; margin-bottom: 4px; }
+    .norcet-banner p { font-size: 11.5px; opacity: .9; line-height: 1.5; }
+    .norcet-banner__btn {
+      display: block; margin-top: 10px; padding: 7px 14px; border-radius: 7px;
+      background: rgba(255,255,255,.2); font-size: 12px; font-weight: 700;
+      color: white; text-align: center; transition: background .15s;
+    }
+    .norcet-banner__btn:hover { background: rgba(255,255,255,.3); }
+
+    /* ── CONTENT WRAP ───────────────────────────────────── */
+    .content-wrap { display: flex; gap: 0; }
+    .content-main { flex: 1; min-width: 0; padding: 28px 24px; }
+
+    /* ── MOBILE ─────────────────────────────────────────── */
+    .overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5);
+      z-index: 89; cursor: pointer;
+    }
+
+    @media (max-width: 1100px) {
+      .right-rail { display: none; }
+    }
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .overlay.show { display: block; }
+      .main { margin-left: 0; }
+      .topbar__hamburger { display: block; }
+      .content-main { padding: 20px 16px; }
+      .course-hero { padding: 24px 16px 20px; }
+      .course-hero__title { font-size: 22px; }
+    }
+
+    /* ── HOMEPAGE (no subject selected) ─────────────────── */
+    .home-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px; margin-bottom: 28px;
+    }
+    .home-card {
+      background: white; border-radius: var(--radius); box-shadow: var(--shadow);
+      border: 1.5px solid var(--grey-100); padding: 22px 20px;
+      cursor: pointer; transition: transform .2s, box-shadow .2s;
+      position: relative; overflow: hidden;
+    }
+    .home-card:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,0,0,.14); }
+    .home-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: var(--card-color, var(--teal));
+    }
+    .home-card__icon { font-size: 32px; margin-bottom: 12px; }
+    .home-card__title { font-family: 'Montserrat', sans-serif; font-size: 17px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
+    .home-card__duration { font-size: 12px; color: var(--grey-500); margin-bottom: 10px; }
+    .home-card__desc { font-size: 12.5px; color: var(--grey-700); line-height: 1.55; }
+    .home-card__arrow {
+      display: inline-flex; align-items: center; gap: 4px;
+      margin-top: 14px; font-size: 12px; font-weight: 700;
+      color: var(--card-color, var(--teal));
+    }
+
+    .home-hero {
+      background: linear-gradient(135deg, var(--navy) 0%, #162040 60%, #1A2A50 100%);
+      border-radius: 16px; padding: 36px 32px; margin-bottom: 28px;
+      position: relative; overflow: hidden;
+    }
+    .home-hero::after {
+      content: '🏥'; position: absolute; right: 24px; bottom: -10px;
+      font-size: 90px; opacity: .06;
+    }
+    .home-hero__tag {
+      display: inline-block; background: rgba(0,180,216,.2); color: var(--teal);
+      font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+      padding: 4px 12px; border-radius: 100px; margin-bottom: 14px;
+    }
+    .home-hero__title {
+      font-family: 'Montserrat', sans-serif; font-size: 32px; font-weight: 900;
+      color: white; margin-bottom: 10px; line-height: 1.15;
+    }
+    .home-hero__title span { color: var(--teal); }
+    .home-hero__sub { color: var(--grey-300); font-size: 14px; max-width: 480px; line-height: 1.65; }
+    .home-hero__stats {
+      display: flex; gap: 24px; margin-top: 20px; flex-wrap: wrap;
+    }
+    .home-hero__stat { }
+    .home-hero__stat-num {
+      font-family: 'Montserrat', sans-serif; font-size: 22px; font-weight: 900; color: white;
+    }
+    .home-hero__stat-label { font-size: 11px; color: var(--grey-400); }
+
+    /* ── INLINE SEARCH HIGHLIGHT ─────────────────────────── */
+    mark { background: rgba(0,180,216,.2); color: var(--teal); border-radius: 2px; }
+
+    /* ── SCROLL TO TOP ───────────────────────────────────── */
+    #scrollTop {
+      position: fixed; bottom: 24px; right: 24px;
+      width: 40px; height: 40px; border-radius: 12px;
+      background: var(--navy); color: white; font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; box-shadow: 0 4px 20px rgba(0,0,0,.3);
+      opacity: 0; transition: opacity .2s; z-index: 50;
+      pointer-events: none;
+    }
+    #scrollTop.show { opacity: 1; pointer-events: all; }
+  </style>
+</head>
+<body>
+
+<!-- ── TOP BAR ── -->
+<header class="topbar">
+  <button class="topbar__hamburger" onclick="toggleSidebar()" aria-label="Menu">☰</button>
+  <div class="topbar__logo">
+    <span class="topbar__logo-icon">🩺</span>
+    Nurse<span>Sphere</span>
+  </div>
+
+  <div class="topbar__search" id="searchBox">
+    <span class="topbar__search-icon">🔍</span>
+    <input type="text" placeholder="Search subjects, units, topics…" id="searchInput" oninput="handleSearch(this.value)" autocomplete="off" />
+    <div class="search-results" id="searchResults"></div>
+  </div>
+
+  <div class="topbar__right">
+    <span class="topbar__badge">NORCET Ready</span>
+  </div>
+</header>
+
+<!-- ── OVERLAY ── -->
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<!-- ── LAYOUT ── -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar__section-label">Courses</div>
+    <div class="course-tabs" id="courseTabs"></div>
+
+    <div id="semesterNav"></div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main" id="mainContent">
+    <div class="content-wrap">
+      <div class="content-main" id="contentMain">
+        <!-- injected by JS -->
+      </div>
+      <div class="right-rail" id="rightRail">
+        <!-- injected by JS -->
+      </div>
+    </div>
+  </main>
+</div>
+
+<button id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════════════════════════ */
+const COURSES = {
+  "bsc": {
+    id:"bsc", title:"B.Sc Nursing", shortTitle:"BSc", duration:"4 Years",
+    icon:"🏥", color:"#00B4D8",
+    description:"Bachelor of Science in Nursing — 4-year undergraduate program recognized by INC.",
+    semesters:[
+      { id:"bsc-s1", title:"Semester 1", subjects:[
+        { id:"bsc-s1-anatomy", title:"Anatomy & Physiology", icon:"🫀", units:[
+          { id:"u1", title:"Unit 1: Introduction to Human Body", notes:"The human body is organized into levels: cellular → tissue → organ → system. Anatomy studies structure; physiology studies function. Homeostasis maintains internal balance.", pdf:"Anatomy_U1.pdf" },
+          { id:"u2", title:"Unit 2: Skeletal System", notes:"206 bones in adults. Functions: support, protection, movement, mineral storage, hematopoiesis. Axial (80) + Appendicular (126) skeleton.", pdf:"Anatomy_U2.pdf" },
+          { id:"u3", title:"Unit 3: Muscular System", notes:"3 types: Skeletal (voluntary), Cardiac (involuntary, striated), Smooth (involuntary, non-striated). Sarcomere = basic unit of skeletal muscle.", pdf:"Anatomy_U3.pdf" },
+          { id:"u4", title:"Unit 4: Cardiovascular System", notes:"Heart pumps via pulmonary & systemic circulation. Normal HR: 60-100 bpm. CO = HR × SV. Pacemaker: SA node (60-100), AV node (40-60), Purkinje (20-40).", pdf:"Anatomy_U4.pdf" },
+        ]},
+        { id:"bsc-s1-biochem", title:"Biochemistry & Nutrition", icon:"⚗️", units:[
+          { id:"u1", title:"Unit 1: Carbohydrates", notes:"Primary energy source. 1g CHO = 4 kcal. Monosaccharides (glucose, fructose) → Disaccharides (sucrose, lactose) → Polysaccharides (starch, glycogen). Glycolysis → Krebs → ETC.", pdf:"Biochem_U1.pdf" },
+          { id:"u2", title:"Unit 2: Proteins & Amino Acids", notes:"20 amino acids (9 essential). 1g protein = 4 kcal. Structure: primary → secondary (α-helix, β-sheet) → tertiary → quaternary. Enzymes are proteins.", pdf:"Biochem_U2.pdf" },
+          { id:"u3", title:"Unit 3: Vitamins & Minerals", notes:"Fat-soluble: A, D, E, K (stored in liver). Water-soluble: B-complex, C (not stored). Vit A deficiency → Night blindness. Vit D → Rickets. Vit C → Scurvy. Vit K → Bleeding.", pdf:"Biochem_U3.pdf" },
+        ]},
+        { id:"bsc-s1-nf", title:"Nursing Foundation", icon:"💊", units:[
+          { id:"u1", title:"Unit 1: History of Nursing", notes:"Florence Nightingale (1820–1910) — Lady with the Lamp. Established 1st nursing school, St. Thomas Hospital, London 1860. Reduced Crimean War mortality 42% → 2%.", pdf:"NF_U1.pdf" },
+          { id:"u2", title:"Unit 2: Nursing Process", notes:"ADPIE — Assessment, Diagnosis, Planning, Implementation, Evaluation. Systematic, patient-centered, goal-directed approach to care. NANDA nursing diagnoses.", pdf:"NF_U2.pdf" },
+          { id:"u3", title:"Unit 3: Vital Signs", notes:"Normal: Temp 97–99°F / 36.1–37.2°C, Pulse 60–100/min, Respiration 12–20/min, BP 120/80 mmHg, SpO2 >95%. 5th vital sign: Pain (0–10 scale).", pdf:"NF_U3.pdf" },
+          { id:"u4", title:"Unit 4: Infection Control", notes:"5 moments of hand hygiene (WHO): before patient contact, aseptic procedure, body fluid exposure, after patient contact, after environment contact. PPE: gloves, gown, mask, goggles.", pdf:"NF_U4.pdf" },
+        ]},
+        { id:"bsc-s1-psych", title:"Psychology", icon:"🧠", units:[
+          { id:"u1", title:"Unit 1: Introduction to Psychology", notes:"Scientific study of behavior and mental processes. Schools: Behaviorism (Watson), Psychoanalysis (Freud), Humanism (Maslow), Cognitive (Piaget). Nature vs Nurture debate.", pdf:"Psych_U1.pdf" },
+          { id:"u2", title:"Unit 2: Human Development", notes:"Erikson's 8 psychosocial stages. Piaget's cognitive stages: Sensorimotor (0–2), Preoperational (2–7), Concrete (7–11), Formal (11+). Kohlberg: moral development.", pdf:"Psych_U2.pdf" },
+        ]},
+      ]},
+      { id:"bsc-s2", title:"Semester 2", subjects:[
+        { id:"bsc-s2-micro", title:"Microbiology", icon:"🦠", units:[
+          { id:"u1", title:"Unit 1: Intro to Microbiology", notes:"Studies microorganisms: bacteria, viruses, fungi, parasites, prions. Germ theory: Pasteur & Koch. Prokaryotes (no nucleus) vs Eukaryotes (nucleus present).", pdf:"Micro_U1.pdf" },
+          { id:"u2", title:"Unit 2: Sterilization & Disinfection", notes:"Sterilization = eliminates ALL microbial life. Autoclave: 121°C, 15 psi, 15–20 min. Dry heat: 160°C for 1h or 171°C for 1h. Chemical: glutaraldehyde (2%), formalin.", pdf:"Micro_U2.pdf" },
+          { id:"u3", title:"Unit 3: Hospital Acquired Infections", notes:"Nosocomial infection: 48h+ after admission. Most common: UTI (40%), Pneumonia (15%), SSI (25%), Bloodstream (10%). MRSA, VRE, C. difficile = common HAI pathogens.", pdf:"Micro_U3.pdf" },
+        ]},
+        { id:"bsc-s2-pharma", title:"Pharmacology", icon:"💉", units:[
+          { id:"u1", title:"Unit 1: General Pharmacology", notes:"Pharmacokinetics (ADME): Absorption, Distribution, Metabolism (liver), Excretion (kidney). Half-life: time for plasma concentration to halve. First-pass effect reduces oral bioavailability.", pdf:"Pharma_U1.pdf" },
+          { id:"u2", title:"Unit 2: Antibiotics", notes:"Penicillins: bactericidal, beta-lactam ring, inhibit cell wall. Cephalosporins: 5 generations. Aminoglycosides: nephro + ototoxic. Macrolides: safe in penicillin allergy. Sulfonamides: PABA antagonists.", pdf:"Pharma_U2.pdf" },
+          { id:"u3", title:"Unit 3: Cardiovascular Drugs", notes:"ACE inhibitors (-pril): cough SE. ARBs (-sartan): no cough. Beta-blockers (-olol): not in asthma. CCBs (-dipine): ankle edema. Diuretics: furosemide (loop), thiazide, spironolactone (K+ sparing).", pdf:"Pharma_U3.pdf" },
+          { id:"u4", title:"Unit 4: Analgesics", notes:"Opioids: morphine, codeine, tramadol. Antidote: naloxone. NSAIDs: aspirin, ibuprofen, diclofenac — inhibit COX. Paracetamol: no anti-inflammatory. Overdose: N-acetylcysteine (antidote).", pdf:"Pharma_U4.pdf" },
+          { id:"u5", title:"Unit 5: Emergency Drugs", notes:"Adrenaline (epinephrine): anaphylaxis, cardiac arrest — 1:1000 (IM), 1:10000 (IV). Atropine: bradycardia. Naloxone: opioid OD. Flumazenil: benzodiazepine OD. MgSO4: eclampsia.", pdf:"Pharma_U5.pdf" },
+        ]},
+      ]},
+      { id:"bsc-s3", title:"Semester 3", subjects:[
+        { id:"bsc-s3-msn", title:"Medical Surgical Nursing", icon:"🔬", units:[
+          { id:"u1", title:"Unit 1: Cardiovascular Disorders", notes:"MI symptoms: CHEST PAIN (crushing), diaphoresis, nausea, jaw pain. ECG: ST elevation (STEMI). Treatment: MONA — Morphine, O2, Nitrates, Aspirin. Troponin I/T: specific cardiac marker.", pdf:"MSN_U1.pdf" },
+          { id:"u2", title:"Unit 2: Respiratory Disorders", notes:"COPD = Chronic Bronchitis + Emphysema. Asthma: reversible obstruction. Pneumonia: consolidation on X-ray, bronchial breath sounds. TB: AFB stain, Mantoux +ve >10mm (immunocompetent).", pdf:"MSN_U2.pdf" },
+          { id:"u3", title:"Unit 3: Neurological Disorders", notes:"Stroke: FAST (Face, Arm, Speech, Time). Ischemic (85%): tPA within 4.5h. Hemorrhagic: BP control. GCS: Eye(4)+Verbal(5)+Motor(6) = max 15. <8 = intubate. Meningitis: Kernig + Brudzinski signs.", pdf:"MSN_U3.pdf" },
+          { id:"u4", title:"Unit 4: Renal Disorders", notes:"AKI vs CKD. GFR normal >90 mL/min. CKD stages 1–5. RIFLE: Risk, Injury, Failure, Loss, End-stage. Hemodialysis: 3x/week, 4h each. Peritoneal: continuous.", pdf:"MSN_U4.pdf" },
+        ]},
+        { id:"bsc-s3-path", title:"Pathology", icon:"🧫", units:[
+          { id:"u1", title:"Unit 1: Cell Injury & Death", notes:"Causes: hypoxia (MC), toxins, infection, immune reactions, nutritional. Reversible: cloudy swelling, fatty change. Irreversible: necrosis (coagulative, liquefactive, caseous, gangrenous), apoptosis.", pdf:"Path_U1.pdf" },
+          { id:"u2", title:"Unit 2: Inflammation", notes:"Acute: PRISH — Pain, Redness, Immobility, Swelling, Heat. Mediators: histamine (early), prostaglandins, cytokines (IL-1, TNF), complement. Chronic: macrophages, lymphocytes, granuloma formation.", pdf:"Path_U2.pdf" },
+        ]},
+      ]},
+      { id:"bsc-s4", title:"Semester 4", subjects:[
+        { id:"bsc-s4-chn", title:"Community Health Nursing", icon:"🏘️", units:[
+          { id:"u1", title:"Unit 1: PHC Concepts", notes:"Primary Health Care — Alma Ata Declaration 1978. 'Health for All by 2000'. 8 components: education, nutrition, water/sanitation, MCH, immunization, endemic disease control, essential medicines, treatment.", pdf:"CHN_U1.pdf" },
+          { id:"u2", title:"Unit 2: Immunization", notes:"UIP schedule: BCG (birth), OPV (0,6,10,14 wks), DPT, Hep-B, HIB, IPV, Measles, MR, JE. Cold chain: 2–8°C. VVM (Vaccine Vial Monitor) checks heat exposure.", pdf:"CHN_U2.pdf" },
+        ]},
+        { id:"bsc-s4-obg", title:"OBG Nursing", icon:"👶", units:[
+          { id:"u1", title:"Unit 1: Normal Labour", notes:"3 stages: Stage 1 = onset→full dilation (10 cm). Stage 2 = full dilation→delivery. Stage 3 = placenta delivery (30 min max). Lightening: 2–4 weeks before delivery in primigravida.", pdf:"OBG_U1.pdf" },
+          { id:"u2", title:"Unit 2: ANC Care", notes:"Minimum 4 ANC visits (WHO recommends 8). Schedule: <12, 14–16, 28–32, 36 weeks. Iron 100mg + Folic acid 5mg daily. TT: 2 doses (4-week interval). Screen: hemoglobin, BP, urine, glucose.", pdf:"OBG_U2.pdf" },
+          { id:"u3", title:"Unit 3: High-Risk Pregnancy", notes:"Preeclampsia: BP >140/90 + proteinuria after 20 weeks. Eclampsia: above + convulsions. MgSO4: 4g IV loading, 1–2g/h maintenance. Check: urine output >30mL/h, knee jerk, RR >12.", pdf:"OBG_U3.pdf" },
+        ]},
+      ]},
+      { id:"bsc-s5", title:"Semester 5", subjects:[
+        { id:"bsc-s5-child", title:"Child Health Nursing", icon:"🧒", units:[
+          { id:"u1", title:"Unit 1: Growth & Development", notes:"Birth weight: 2.5–4 kg. Doubles by 6 months, triples by 1 year, quadruples by 2 years. Head circumference 35cm at birth, closes anterior fontanelle by 18 months, posterior by 6–8 weeks.", pdf:"CHN1_U1.pdf" },
+          { id:"u2", title:"Unit 2: Pediatric Disorders", notes:"IMCI: Integrated Management of Childhood Illness (WHO). Malnutrition: Kwashiorkor (protein) vs Marasmus (calorie). ORS: 75 mEq/L Na, 20 mEq/L K, 75 mmol/L glucose. IMNCI age groups: 0–2 months, 2 months–5 years.", pdf:"CHN1_U2.pdf" },
+        ]},
+        { id:"bsc-s5-mental", title:"Mental Health Nursing", icon:"🧘", units:[
+          { id:"u1", title:"Unit 1: Mental Health Concepts", notes:"WHO: Mental health is state of well-being where individual realizes own abilities, copes with normal stress, works productively, contributes to community. Continuum model.", pdf:"MHN_U1.pdf" },
+          { id:"u2", title:"Unit 2: Schizophrenia", notes:"Positive: hallucinations, delusions, disorganized speech/behavior, thought broadcasting. Negative: flat affect, alogia (poverty of speech), avolition, anhedonia. FGA: haloperidol, chlorpromazine. SGA: risperidone, olanzapine (fewer EPS).", pdf:"MHN_U2.pdf" },
+          { id:"u3", title:"Unit 3: Anxiety Disorders", notes:"Types: GAD, Panic disorder (chest pain + palpitation), Phobia (irrational fear), OCD (obsessions + compulsions), PTSD (trauma + flashback). Rx: SSRIs (first-line) + CBT. BZDs: short-term only (dependence risk).", pdf:"MHN_U3.pdf" },
+          { id:"u4", title:"Unit 4: Mood Disorders", notes:"Major Depression: SIGECAPS — Sleep, Interest↓, Guilt, Energy↓, Concentration↓, Appetite, Psychomotor, Suicidality. Bipolar I (mania+depression), II (hypomania). Lithium: narrow therapeutic index 0.6–1.2 mEq/L.", pdf:"MHN_U4.pdf" },
+        ]},
+      ]},
+      { id:"bsc-s6", title:"Semester 6", subjects:[
+        { id:"bsc-s6-research", title:"Nursing Research & Statistics", icon:"📊", units:[
+          { id:"u1", title:"Unit 1: Research Process", notes:"Steps: Problem → Literature review → Hypothesis → Design → Sample → Data collection → Analysis → Conclusion → Dissemination. Ethical principles: autonomy, beneficence, non-maleficence, justice.", pdf:"NR_U1.pdf" },
+          { id:"u2", title:"Unit 2: Research Designs", notes:"Experimental: RCT (gold standard), quasi-experimental. Non-experimental: descriptive, correlational. Qualitative: phenomenology (lived experience), grounded theory (social processes), ethnography (culture).", pdf:"NR_U2.pdf" },
+          { id:"u3", title:"Unit 3: Statistics", notes:"Central tendency: mean, median, mode. Dispersion: SD, variance, range. Normal distribution: 68-95-99.7 rule. p < 0.05 = statistically significant. Correlation (r): 0 = no, ±1 = perfect.", pdf:"NR_U3.pdf" },
+        ]},
+        { id:"bsc-s6-mgmt", title:"Nursing Management", icon:"📋", units:[
+          { id:"u1", title:"Unit 1: Management Principles", notes:"POSDCORB: Planning, Organizing, Staffing, Directing, Coordinating, Reporting, Budgeting (Gulick & Urwick). Fayol's 14 principles. Theory X (authoritarian) vs Theory Y (participative) — McGregor.", pdf:"NM_U1.pdf" },
+          { id:"u2", title:"Unit 2: Staffing & Scheduling", notes:"Nurse-patient ratio: ICU 1:1–2, General ward 1:6–8. Shift: 8h (3 shifts) or 12h (2 shifts). Types: fixed, rotating, cyclical. Staff development: orientation, in-service, continuing education.", pdf:"NM_U2.pdf" },
+        ]},
+      ]},
+      { id:"bsc-s7", title:"Semester 7", subjects:[
+        { id:"bsc-s7-chn2", title:"Community Health Nursing II", icon:"🌍", units:[
+          { id:"u1", title:"Unit 1: Epidemiology", notes:"Study of disease distribution and determinants. Incidence = new cases/population at risk. Prevalence = all cases/total population. Attack rate for outbreaks. Herd immunity threshold varies by disease.", pdf:"CHN2_U1.pdf" },
+          { id:"u2", title:"Unit 2: National Health Programs", notes:"RNTCP → National TB Elimination Program (NTEP). NVBDCP: malaria, dengue, chikungunya. NACP: HIV/AIDS. RMNCHA+: reproductive, maternal, newborn, child, adolescent. ASHA: village-level link worker.", pdf:"CHN2_U2.pdf" },
+          { id:"u3", title:"Unit 3: School Health & Occupational Health", notes:"School health program: growth monitoring, immunization, mid-day meals, mental health screening. Occupational health hazards: physical, chemical, biological, ergonomic, psychosocial. ILO + WHO role.", pdf:"CHN2_U3.pdf" },
+        ]},
+      ]},
+      { id:"bsc-s8", title:"Semester 8", subjects:[
+        { id:"bsc-s8-msn2", title:"Medical Surgical Nursing II", icon:"🏨", units:[
+          { id:"u1", title:"Unit 1: Endocrine Disorders", notes:"DM Type 1: absolute insulin deficiency, autoimmune. DM Type 2: insulin resistance, lifestyle-related. HbA1c: <5.7% normal, 5.7–6.4% prediabetes, ≥6.5% DM. DKA: high glucose + ketones + acidosis. HHS: extreme hyperglycemia, no ketosis.", pdf:"MSN2_U1.pdf" },
+          { id:"u2", title:"Unit 2: Oncology Nursing", notes:"Cancer staging: TNM (Tumor, Node, Metastasis). Chemotherapy SEs: nausea, alopecia, myelosuppression, mucositis. Radiation: skin changes, fatigue. Palliative care: comfort, not cure.", pdf:"MSN2_U2.pdf" },
+        ]},
+        { id:"bsc-s8-genetics", title:"Genetics", icon:"🧬", units:[
+          { id:"u1", title:"Unit 1: Genetics in Nursing", notes:"Autosomal dominant: 50% risk (Huntington, Marfan, BRCA). Autosomal recessive: 25% risk (cystic fibrosis, sickle cell, PKU). X-linked: hemophilia, color blindness. Karyotype: 46 chromosomes in humans.", pdf:"Gen_U1.pdf" },
+        ]},
+      ]},
+    ],
+  },
+
+  "gnm": {
+    id:"gnm", title:"GNM", shortTitle:"GNM", duration:"3.5 Years",
+    icon:"🩺", color:"#06D6A0",
+    description:"General Nursing & Midwifery — 3.5-year diploma program by INC.",
+    semesters:[
+      { id:"gnm-y1", title:"Year 1", subjects:[
+        { id:"gnm-y1-bio", title:"Bioscience (Anatomy & Physiology)", icon:"🔬", units:[
+          { id:"u1", title:"Unit 1: Anatomy Basics", notes:"Directional terms: superior/inferior, anterior/posterior, medial/lateral, proximal/distal. Body planes: sagittal, frontal (coronal), transverse. Cavities: dorsal (cranial+spinal), ventral (thoracic+abdominal+pelvic).", pdf:"GNM_Bio_U1.pdf" },
+          { id:"u2", title:"Unit 2: Physiology Basics", notes:"Homeostasis: tendency to maintain internal balance. Negative feedback (most common — thermoregulation, blood glucose). Positive feedback: childbirth contractions, blood clotting. Receptor → Control center → Effector.", pdf:"GNM_Bio_U2.pdf" },
+        ]},
+        { id:"gnm-y1-fund", title:"Fundamentals of Nursing", icon:"💊", units:[
+          { id:"u1", title:"Unit 1: Basic Nursing Procedures", notes:"Hand hygiene: 5 moments (WHO). Bed making: closed bed (empty), open bed, occupied bed, cardiac bed (HOB elevated). Body mechanics: wide base, low COG, avoid twisting, use large muscles.", pdf:"GNM_Fund_U1.pdf" },
+          { id:"u2", title:"Unit 2: Drug Administration", notes:"5 Rights: patient, drug, dose, route, time. + 3 more: reason, response, documentation. Routes: oral, IM (deltoid/gluteus/vastus lateralis), SC (90°), intradermal (tuberculin/allergy test, 15°). IV calculation: drops/min = (volume × drop factor) / time in min.", pdf:"GNM_Fund_U2.pdf" },
+          { id:"u3", title:"Unit 3: Surgical Asepsis", notes:"Sterile technique: sterile field setup, sterile gloves (donning/doffing), sterile draping. Never reach across sterile field, never turn back on it. 1-inch border = contaminated. Wet = contaminated.", pdf:"GNM_Fund_U3.pdf" },
+        ]},
+        { id:"gnm-y1-psych", title:"Psychology & Sociology", icon:"🧠", units:[
+          { id:"u1", title:"Unit 1: Therapeutic Communication", notes:"Techniques: active listening, reflection, clarification, open-ended questions, silence, summarizing, focusing. Non-therapeutic: false reassurance, giving advice, changing subject, defending.", pdf:"GNM_PS_U1.pdf" },
+        ]},
+      ]},
+      { id:"gnm-y2", title:"Year 2", subjects:[
+        { id:"gnm-y2-med", title:"Medical Nursing", icon:"❤️", units:[
+          { id:"u1", title:"Unit 1: Cardiac Nursing", notes:"Heart failure: L-sided (dyspnea, PND, orthopnea) vs R-sided (JVD, pedal edema, ascites). Nursing: semi-fowler's, oxygen, fluid restriction, daily weight, input-output chart. Digoxin: check apical pulse (hold if <60).", pdf:"GNM_Med_U1.pdf" },
+          { id:"u2", title:"Unit 2: Respiratory Nursing", notes:"O2 therapy: nasal prongs 1–6 L/min (24–44%), simple mask 6–10 L/min (35–60%), NRB mask 10–15 L/min (60–90%). SpO2 target >95% (COPD: 88–92%). Suction: 10–15 sec max, hyperoxygenate before.", pdf:"GNM_Med_U2.pdf" },
+          { id:"u3", title:"Unit 3: Neurological Nursing", notes:"Raised ICP: headache, vomiting, papilledema. Cushing's triad: HTN + bradycardia + irregular respiration. Nursing: HOB 30°, quiet environment, avoid clustering care. GCS monitoring every hour in acute phase.", pdf:"GNM_Med_U3.pdf" },
+        ]},
+        { id:"gnm-y2-surg", title:"Surgical Nursing", icon:"✂️", units:[
+          { id:"u1", title:"Unit 1: Pre-operative Nursing", notes:"Pre-op: NPO 6–8h solids, 2h clear liquids. Consent: voluntary, informed, competent. Skin prep: clip (not shave). Pre-medication: atropine (dry secretions), diazepam (anxiolytic). Surgical site marking.", pdf:"GNM_Surg_U1.pdf" },
+          { id:"u2", title:"Unit 2: Post-operative Nursing", notes:"PACU (Recovery room): ABCDE monitoring. Discharge criteria: Aldrete score ≥9/10. Post-op complications: hemorrhage (internal/external), atelectasis, DVT, PE, urinary retention, wound dehiscence.", pdf:"GNM_Surg_U2.pdf" },
+        ]},
+      ]},
+      { id:"gnm-y3", title:"Year 3 + Internship", subjects:[
+        { id:"gnm-y3-mid", title:"Midwifery", icon:"👶", units:[
+          { id:"u1", title:"Unit 1: Antenatal Care", notes:"EDD: Naegele's rule = LNMP + 9 months + 7 days. Fundal height = weeks of gestation (after 20 weeks). Quickening: primi at 18–20 wks, multi at 16–18 wks. Bishop score for cervical ripening.", pdf:"GNM_Mid_U1.pdf" },
+          { id:"u2", title:"Unit 2: Normal Delivery", notes:"7 cardinal movements: engagement, descent, flexion, internal rotation, extension, restitution/external rotation, expulsion. Episiotomy: mediolateral preferred over midline. AMTSL: oxytocin 10 IU IM within 1 min.", pdf:"GNM_Mid_U2.pdf" },
+          { id:"u3", title:"Unit 3: Newborn Care", notes:"APGAR at 1 & 5 min: Appearance, Pulse, Grimace, Activity, Respiration (0–2 each, max 10). 7–10: normal, 4–6: mild-moderate depression, 0–3: severe. Vitamin K at birth: prevents hemorrhagic disease.", pdf:"GNM_Mid_U3.pdf" },
+        ]},
+        { id:"gnm-y3-chb", title:"Community Health Nursing", icon:"🏘️", units:[
+          { id:"u1", title:"Unit 1: PHC & Alma Ata", notes:"PHC principles: equitable distribution, community participation, intersectoral coordination, appropriate technology, multisectoral approach. Health sub-center: serves 5,000 population (hill/tribal: 3,000).", pdf:"GNM_CHN_U1.pdf" },
+        ]},
+      ]},
+    ],
+  },
+
+  "pb-bsc": {
+    id:"pb-bsc", title:"Post Basic B.Sc", shortTitle:"PB BSc", duration:"2 Years",
+    icon:"🎓", color:"#7B2FBE",
+    description:"Post Basic B.Sc Nursing — 2-year program for registered GNM nurses.",
+    semesters:[
+      { id:"pb-s1", title:"Semester 1", subjects:[
+        { id:"pb-s1-adv-nursing", title:"Advanced Nursing Practice", icon:"💡", units:[
+          { id:"u1", title:"Unit 1: Nursing Theories", notes:"Grand theories: Nightingale (Environmental), Henderson (14 needs), Peplau (Interpersonal). Mid-range: Orem (Self-care deficit), Roy (Adaptation), Watson (Human Caring). Practice theories: situation-specific.", pdf:"PB_ANP_U1.pdf" },
+          { id:"u2", title:"Unit 2: Evidence-Based Practice", notes:"EBP: PICO framework — Patient, Intervention, Comparison, Outcome. Levels of evidence pyramid: Systematic review/meta-analysis > RCT > Cohort > Case-control > Case studies > Expert opinion.", pdf:"PB_ANP_U2.pdf" },
+        ]},
+        { id:"pb-s1-research", title:"Nursing Research", icon:"📊", units:[
+          { id:"u1", title:"Unit 1: Advanced Research Methods", notes:"Systematic review + meta-analysis. Quantitative: parametric (t-test, ANOVA — normal dist.) vs non-parametric (Mann-Whitney U, Kruskal-Wallis — non-normal). Cronbach's alpha >0.7 = reliable. Content + criterion + construct validity.", pdf:"PB_NR_U1.pdf" },
+        ]},
+      ]},
+      { id:"pb-s2", title:"Semester 2", subjects:[
+        { id:"pb-s2-edu", title:"Nursing Education", icon:"📚", units:[
+          { id:"u1", title:"Unit 1: Teaching Methods", notes:"Methods: Lecture, Demonstration, Case study, Role-play, Simulation, Problem-based learning, Flipped classroom. Bloom's taxonomy (revised): Remember → Understand → Apply → Analyze → Evaluate → Create.", pdf:"PB_NE_U1.pdf" },
+          { id:"u2", title:"Unit 2: Curriculum Development", notes:"Philosophy → Goals → Objectives → Content → Teaching strategies → Evaluation. ADDIE model: Analysis, Design, Development, Implementation, Evaluation. Outcome-based education (OBE) approach.", pdf:"PB_NE_U2.pdf" },
+        ]},
+      ]},
+      { id:"pb-s3", title:"Semester 3", subjects:[
+        { id:"pb-s3-admin", title:"Nursing Administration", icon:"🏛️", units:[
+          { id:"u1", title:"Unit 1: Hospital Organization", notes:"Hospital hierarchy: Board of Directors → Medical Superintendent → CNO → Nursing Superintendent → Head Nurse → Staff Nurse → Nursing Student. Line organization vs Line-staff vs Committee. NABH: National Accreditation Board for Hospitals.", pdf:"PB_NA_U1.pdf" },
+          { id:"u2", title:"Unit 2: Quality in Nursing", notes:"Quality indicators: patient fall rate, pressure ulcer incidence, CAUTI, CLABSI, medication error rate, nurse-sensitive outcomes. PDCA cycle (Deming). Six Sigma: DMAIC. Root Cause Analysis (RCA) for adverse events.", pdf:"PB_NA_U2.pdf" },
+        ]},
+      ]},
+      { id:"pb-s4", title:"Semester 4", subjects:[
+        { id:"pb-s4-spec", title:"Nursing Specialties", icon:"⭐", units:[
+          { id:"u1", title:"Unit 1: Critical Care Nursing", notes:"ICU monitoring: hemodynamic (CVP 2–6 mmHg, PAWP 6–12 mmHg, MAP 70–100 mmHg), ventilator settings (FiO2, PEEP, tidal volume 6–8 mL/kg). RASS sedation scale: -5 (unarousable) to +4 (combative). Daily wake-up trials.", pdf:"PB_Spec_U1.pdf" },
+          { id:"u2", title:"Unit 2: Emergency Nursing", notes:"Triage: Immediate/Red (life-threatening, treat NOW), Delayed/Yellow (serious, can wait 30 min), Minimal/Green (minor), Expectant/Black (unsurvivable). ABCDE primary survey. Secondary survey: head-to-toe. AMPLE history.", pdf:"PB_Spec_U2.pdf" },
+        ]},
+      ]},
+    ],
+  },
+
+  "msc": {
+    id:"msc", title:"M.Sc Nursing", shortTitle:"MSc", duration:"2 Years",
+    icon:"🔭", color:"#FF6B35",
+    description:"Master of Science in Nursing — 2-year postgraduate program with specialization.",
+    semesters:[
+      { id:"msc-s1", title:"Semester 1", subjects:[
+        { id:"msc-s1-physio", title:"Advanced Physiology & Pathophysiology", icon:"🫁", units:[
+          { id:"u1", title:"Unit 1: Advanced Cardiovascular Physiology", notes:"Starling's law: increased preload → increased CO. Frank-Starling mechanism. Cardiac cycle: isovolumetric contraction/relaxation, rapid ejection. Coronary blood flow autoregulation. Pathophysiology: HF neurohormonal cascade (RAAS, SNS).", pdf:"MSc_AP_U1.pdf" },
+          { id:"u2", title:"Unit 2: Neurophysiology", notes:"BBB: tight junctions of brain endothelial cells. Neurotransmitters: DA (pleasure), NE (arousal), 5-HT (mood), GABA (inhibitory), Glu (excitatory), ACh (memory). LTP basis of memory. Neuroplasticity and recovery.", pdf:"MSc_AP_U2.pdf" },
+        ]},
+        { id:"msc-s1-research", title:"Advanced Research Methods", icon:"📐", units:[
+          { id:"u1", title:"Unit 1: Research Paradigms", notes:"Ontology (nature of reality), Epistemology (how we know), Axiology (role of values). Paradigms: positivism (objective, quantitative), interpretivism (subjective, qualitative), critical theory (transformative). Mixed methods triangulation.", pdf:"MSc_RM_U1.pdf" },
+          { id:"u2", title:"Unit 2: Advanced Statistics", notes:"Multivariate: MANOVA, logistic regression, factor analysis, cluster analysis. Survival analysis: Kaplan-Meier, Cox proportional hazards. Effect size: Cohen's d, odds ratio, relative risk. Forest plot in meta-analysis.", pdf:"MSc_RM_U2.pdf" },
+        ]},
+      ]},
+      { id:"msc-s2", title:"Semester 2", subjects:[
+        { id:"msc-s2-theory", title:"Nursing Theory & Philosophy", icon:"📖", units:[
+          { id:"u1", title:"Unit 1: Metaparadigm of Nursing", notes:"4 core concepts: Person (holistic), Health (dynamic), Environment (internal+external), Nursing (science+art). Grand theory vs Middle-range theory vs Practice theory. Theory analysis: clarity, consistency, adequacy, logical development.", pdf:"MSc_NT_U1.pdf" },
+          { id:"u2", title:"Unit 2: Nursing Philosophy", notes:"Phenomenology (Husserl, Heidegger): lived experience, meaning. Existentialism: authenticity, freedom, responsibility. Watson's Caring Science: caritas processes, transpersonal caring. Parse: human becoming theory.", pdf:"MSc_NT_U2.pdf" },
+        ]},
+      ]},
+      { id:"msc-s3", title:"Semester 3", subjects:[
+        { id:"msc-s3-spec", title:"Clinical Specialization", icon:"🏆", units:[
+          { id:"u1", title:"Unit 1: Advanced Clinical Assessment", notes:"Comprehensive assessment: SAMPLE history, head-to-toe, focused, functional. Documentation: SOAP (Subjective, Objective, Assessment, Plan), SBAR (Situation, Background, Assessment, Recommendation). Advanced practice roles: NP, CNS, CRNA.", pdf:"MSc_CS_U1.pdf" },
+          { id:"u2", title:"Unit 2: Clinical Decision Making", notes:"Clinical reasoning: hypothesis generation → data gathering → data interpretation → action. Dual process theory: System 1 (fast, intuitive) vs System 2 (slow, analytical). Cognitive biases in clinical practice.", pdf:"MSc_CS_U2.pdf" },
+        ]},
+        { id:"msc-s3-edu-admin", title:"Nursing Education & Administration", icon:"🎯", units:[
+          { id:"u1", title:"Unit 1: Academic Leadership", notes:"Faculty roles: teaching, research, service, administration. INC regulations for nursing education. Accreditation: INC (statutory), NAAC/NBA (quality). Academic freedom and shared governance.", pdf:"MSc_EA_U1.pdf" },
+          { id:"u2", title:"Unit 2: Healthcare Policy", notes:"Policy cycle: agenda setting → formulation → adoption → implementation → evaluation. NHP 2017 aims: health and wellness centres, HWF strengthening, digital health. SDG 3: health for all. UHC framework: service coverage + financial protection.", pdf:"MSc_EA_U2.pdf" },
+        ]},
+      ]},
+      { id:"msc-s4", title:"Semester 4", subjects:[
+        { id:"msc-s4-diss", title:"Dissertation & Thesis", icon:"📝", units:[
+          { id:"u1", title:"Unit 1: Dissertation Process", notes:"IMRaD structure: Introduction, Methods, Results, and Discussion. APA 7th edition: author (year) in-text, references list. Plagiarism threshold: <10% (most institutions). Turnitin check before submission.", pdf:"MSc_Dis_U1.pdf" },
+          { id:"u2", title:"Unit 2: Publication & Dissemination", notes:"Journal selection: impact factor, quartile (Q1–Q4), ISSN, peer-review process. Predatory journals: Beall's list. Open access vs subscription. Conference presentations: oral vs poster. CONSORT checklist for RCT reporting.", pdf:"MSc_Dis_U2.pdf" },
+        ]},
+      ]},
+    ],
+  },
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════════════════ */
+let state = { activeCourse: null, activeSem: null, activeSubj: null };
+
+/* ═══════════════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════════════ */
+window.onload = () => {
+  renderCourseTabs();
+  renderHome();
+  renderRightRail();
+  setupScrollTop();
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   COURSE TABS
+═══════════════════════════════════════════════════════════════ */
+function renderCourseTabs() {
+  const el = document.getElementById('courseTabs');
+  el.innerHTML = Object.values(COURSES).map(c => `
+    <button class="course-tab ${state.activeCourse===c.id?'active':''}" onclick="selectCourse('${c.id}')">
+      <span class="course-tab__icon">${c.icon}</span>
+      <span class="course-tab__info">
+        <span class="course-tab__name">${c.title}</span>
+        <span class="course-tab__duration">${c.duration}</span>
+      </span>
+      <span class="course-tab__dot" style="color:${c.color}"></span>
+    </button>
+  `).join('');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SEMESTER NAV
+═══════════════════════════════════════════════════════════════ */
+function renderSemesterNav(courseId) {
+  const course = COURSES[courseId];
+  if (!course) { document.getElementById('semesterNav').innerHTML=''; return; }
+
+  const el = document.getElementById('semesterNav');
+  el.innerHTML = `
+    <div class="sidebar__section-label" style="margin-top:8px">Semesters</div>
+    <div class="sem-list">
+      ${course.semesters.map(sem => `
+        <div class="sem-item">
+          <button class="sem-btn ${state.activeSem===sem.id?'active':''}" onclick="toggleSem('${sem.id}')">
+            <span class="sem-btn__pill">${sem.title.replace('Semester ','S').replace('Year ','Y').replace('+ Internship','')}</span>
+            <span>${sem.title}</span>
+          </button>
+          <div class="sem-subjects ${state.activeSem===sem.id?'open':''}" id="sem-${sem.id}">
+            ${sem.subjects.map(s => `
+              <a class="subj-link ${state.activeSubj===s.id?'active':''}"
+                 onclick="selectSubject('${courseId}','${sem.id}','${s.id}')" href="#">
+                ${s.icon} ${s.title}
+              </a>
+            `).join('')}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function toggleSem(semId) {
+  if (state.activeSem === semId) {
+    state.activeSem = null;
+  } else {
+    state.activeSem = semId;
+  }
+  renderSemesterNav(state.activeCourse);
+  // scroll content to semester if no subject open
+  if (!state.activeSubj) renderCourseContent(state.activeCourse);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   COURSE SELECT
+═══════════════════════════════════════════════════════════════ */
+function selectCourse(courseId) {
+  state.activeCourse = courseId;
+  state.activeSem = COURSES[courseId].semesters[0].id;
+  state.activeSubj = null;
+  renderCourseTabs();
+  renderSemesterNav(courseId);
+  renderCourseContent(courseId);
+  renderRightRail();
+  closeSidebar();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SUBJECT SELECT
+═══════════════════════════════════════════════════════════════ */
+function selectSubject(courseId, semId, subjId) {
+  state.activeCourse = courseId;
+  state.activeSem = semId;
+  state.activeSubj = subjId;
+  renderCourseTabs();
+  renderSemesterNav(courseId);
+  renderSubjectContent(courseId, semId, subjId);
+  renderRightRail();
+  closeSidebar();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   HOME
+═══════════════════════════════════════════════════════════════ */
+function renderHome() {
+  const el = document.getElementById('contentMain');
+  const totalSubs = Object.values(COURSES).reduce((a,c)=>a+c.semesters.reduce((b,s)=>b+s.subjects.length,0),0);
+  const totalUnits = Object.values(COURSES).reduce((a,c)=>a+c.semesters.reduce((b,s)=>b+s.subjects.reduce((d,sub)=>d+sub.units.length,0),0),0);
+
+  el.innerHTML = `
+    <div class="home-hero">
+      <div class="home-hero__tag">✦ India's Nursing Education Hub</div>
+      <h1 class="home-hero__title">Learn Smarter.<br><span>Score Higher.</span></h1>
+      <p class="home-hero__sub">Complete study notes, unit-wise content & PDF downloads for BSc, GNM, Post Basic & MSc Nursing — crafted for NORCET, ESIC, RRB & all nursing exams.</p>
+      <div class="home-hero__stats">
+        <div class="home-hero__stat">
+          <div class="home-hero__stat-num">4</div>
+          <div class="home-hero__stat-label">Programs</div>
+        </div>
+        <div class="home-hero__stat">
+          <div class="home-hero__stat-num">${totalSubs}</div>
+          <div class="home-hero__stat-label">Subjects</div>
+        </div>
+        <div class="home-hero__stat">
+          <div class="home-hero__stat-num">${totalUnits}+</div>
+          <div class="home-hero__stat-label">Study Units</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AdSense Top Banner -->
+    <div class="adsense-strip">
+      <span class="adsense-strip__label">📢 AdSense</span>
+      <span class="adsense-strip__code">&lt;!-- ca-pub-XXXXXXXXXXXXXXXX --&gt;</span>
+      <span class="adsense-strip__label">728×90 Leaderboard</span>
+    </div>
+
+    <h2 style="font-family:'Montserrat',sans-serif;font-size:18px;font-weight:800;color:var(--navy);margin-bottom:16px;">Choose Your Program</h2>
+    <div class="home-grid">
+      ${Object.values(COURSES).map(c => `
+        <div class="home-card" onclick="selectCourse('${c.id}')" style="--card-color:${c.color}">
+          <div class="home-card__icon">${c.icon}</div>
+          <div class="home-card__title">${c.title}</div>
+          <div class="home-card__duration">⏱ ${c.duration}</div>
+          <div class="home-card__desc">${c.description}</div>
+          <div class="home-card__arrow">Explore →</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <!-- AdSense Mid Banner -->
+    <div class="adsense-strip" style="margin-top:8px">
+      <span class="adsense-strip__label">📢 AdSense</span>
+      <span class="adsense-strip__code">&lt;!-- ca-pub-XXXXXXXXXXXXXXXX --&gt;</span>
+      <span class="adsense-strip__label">320×50 Mobile Banner</span>
+    </div>
+  `;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   COURSE CONTENT (all semesters)
+═══════════════════════════════════════════════════════════════ */
+function renderCourseContent(courseId) {
+  const course = COURSES[courseId];
+  const el = document.getElementById('contentMain');
+
+  // Course hero
+  let heroHTML = `
+    <div class="course-hero">
+      <div class="course-hero__eyebrow">${course.icon} ${course.title}</div>
+      <h1 class="course-hero__title">${course.title}</h1>
+      <p class="course-hero__desc">${course.description}</p>
+      <div class="course-hero__meta">
+        <div class="course-hero__chip">⏱ ${course.duration}</div>
+        <div class="course-hero__chip">📚 ${course.semesters.reduce((a,s)=>a+s.subjects.length,0)} Subjects</div>
+        <div class="course-hero__chip">📝 ${course.semesters.reduce((a,s)=>a+s.subjects.reduce((b,sub)=>b+sub.units.length,0),0)} Units</div>
+      </div>
+    </div>
+  `;
+
+  // Build content
+  let contentHTML = `
+    <!-- AdSense Banner -->
+    <div class="adsense-strip">
+      <span class="adsense-strip__label">📢 Advertisement</span>
+      <span class="adsense-strip__code">&lt;!-- ca-pub-XXXXXXXXXXXXXXXX / ${course.id}-top-banner --&gt;</span>
+    </div>
+  `;
+
+  course.semesters.forEach(sem => {
+    contentHTML += `
+      <div class="sem-section" id="sem-content-${sem.id}">
+        <div class="sem-section-title">${sem.title}</div>
+        ${sem.subjects.map(s => buildSubjectCard(s, courseId, sem.id)).join('')}
+      </div>
+    `;
+  });
+
+  el.innerHTML = heroHTML + `<div style="padding:24px 24px 40px">${contentHTML}</div>`;
+  addCardListeners();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SUBJECT CONTENT
+═══════════════════════════════════════════════════════════════ */
+function renderSubjectContent(courseId, semId, subjId) {
+  const course = COURSES[courseId];
+  const sem = course.semesters.find(s=>s.id===semId);
+  const subj = sem.subjects.find(s=>s.id===subjId);
+
+  const el = document.getElementById('contentMain');
+
+  const heroHTML = `
+    <div class="course-hero">
+      <div class="course-hero__eyebrow" style="cursor:pointer" onclick="selectCourse('${courseId}')">
+        ← ${course.title} / ${sem.title}
+      </div>
+      <h1 class="course-hero__title">${subj.icon} ${subj.title}</h1>
+      <p class="course-hero__desc">Complete unit-wise notes with key concepts and PDF downloads.</p>
+      <div class="course-hero__meta">
+        <div class="course-hero__chip">📝 ${subj.units.length} Units</div>
+        <div class="course-hero__chip">📥 ${subj.units.length} PDFs available</div>
+      </div>
+    </div>
+  `;
+
+  const unitsHTML = subj.units.map((u,i) => `
+    <div class="unit-row">
+      <div class="unit-row__num">${String(i+1).padStart(2,'0')}</div>
+      <div class="unit-row__content">
+        <div class="unit-row__title">${u.title}</div>
+        <div class="unit-row__notes">${u.notes}</div>
+        <div class="unit-row__actions">
+          <button class="btn-view" onclick="showNote('${escJS(u.title)}','${escJS(u.notes)}')">📖 View Notes</button>
+          <button class="btn-download" onclick="dlPDF('${u.pdf}')">⬇ Download PDF</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  el.innerHTML = heroHTML + `
+    <div style="padding:24px">
+      <div class="adsense-strip">
+        <span class="adsense-strip__label">📢 Advertisement</span>
+        <span class="adsense-strip__code">&lt;!-- ca-pub-XXXXXXXX / subject-banner --&gt;</span>
+      </div>
+      <div class="subject-card" style="box-shadow:none;border:1.5px solid var(--grey-100)">
+        <div style="padding:20px">${unitsHTML}</div>
+      </div>
+    </div>
+  `;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   BUILD SUBJECT CARD
+═══════════════════════════════════════════════════════════════ */
+function buildSubjectCard(s, courseId, semId) {
+  const color = COURSES[courseId].color;
+  return `
+    <div class="subject-card" id="card-${s.id}">
+      <div class="subject-card__header" onclick="toggleCard('${s.id}')">
+        <div class="subject-card__icon" style="background:${color}20">${s.icon}</div>
+        <div class="subject-card__meta">
+          <div class="subject-card__name">${s.title}</div>
+          <div class="subject-card__count">${s.units.length} units • Click to expand</div>
+        </div>
+        <div class="subject-card__toggle">▼</div>
+      </div>
+      <div class="subject-card__body">
+        ${s.units.map((u,i) => `
+          <div class="unit-row">
+            <div class="unit-row__num">${String(i+1).padStart(2,'0')}</div>
+            <div class="unit-row__content">
+              <div class="unit-row__title">${u.title}</div>
+              <div class="unit-row__notes">${u.notes}</div>
+              <div class="unit-row__actions">
+                <button class="btn-view" onclick="showNote('${escJS(u.title)}','${escJS(u.notes)}')">📖 Notes</button>
+                <button class="btn-download" onclick="dlPDF('${u.pdf}')">⬇ PDF</button>
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function addCardListeners() {} // cards use inline onclick now
+
+function toggleCard(id) {
+  const card = document.getElementById('card-'+id);
+  if (card) card.classList.toggle('open');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RIGHT RAIL
+═══════════════════════════════════════════════════════════════ */
+function renderRightRail() {
+  const el = document.getElementById('rightRail');
+  el.innerHTML = `
+    <div class="norcet-banner">
+      <h4>🎯 NORCET Preparation</h4>
+      <p>Targeted notes for Nursing Officer competitive exams — AIIMS, ESIC, RRB.</p>
+      <a href="#" class="norcet-banner__btn" onclick="filterNorcet()">Start NORCET Prep →</a>
+    </div>
+
+    <div class="rail-card">
+      <div class="rail-card__title">📢 Advertisement</div>
+      <div class="adsense-rail">
+        <div class="adsense-rail__label">AdSense</div>
+        <div class="adsense-rail__size">300 × 250</div>
+        <div class="adsense-rail__size">ca-pub-XXXXXXXXXXXXXXXX</div>
+      </div>
+    </div>
+
+    <div class="rail-card">
+      <div class="rail-card__title">Quick Links</div>
+      <ul class="rail-quick-links">
+        <li><a href="#" onclick="selectCourse('bsc')">🏥 B.Sc Nursing</a></li>
+        <li><a href="#" onclick="selectCourse('gnm')">🩺 GNM</a></li>
+        <li><a href="#" onclick="selectCourse('pb-bsc')">🎓 Post Basic</a></li>
+        <li><a href="#" onclick="selectCourse('msc')">🔭 M.Sc Nursing</a></li>
+      </ul>
+    </div>
+
+    <div class="rail-card">
+      <div class="rail-card__title">📢 Advertisement</div>
+      <div class="adsense-rail" style="min-height:120px">
+        <div class="adsense-rail__label">AdSense</div>
+        <div class="adsense-rail__size">300 × 100</div>
+      </div>
+    </div>
+  `;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SEARCH
+═══════════════════════════════════════════════════════════════ */
+function handleSearch(q) {
+  const results = document.getElementById('searchResults');
+  q = q.trim();
+  if (!q) { results.classList.remove('show'); return; }
+
+  const matches = [];
+  Object.values(COURSES).forEach(course => {
+    course.semesters.forEach(sem => {
+      sem.subjects.forEach(subj => {
+        subj.units.forEach(unit => {
+          const text = (unit.title + ' ' + unit.notes + ' ' + subj.title).toLowerCase();
+          if (text.includes(q.toLowerCase())) {
+            matches.push({ course, sem, subj, unit });
+          }
+        });
+      });
+    });
+  });
+
+  if (!matches.length) {
+    results.innerHTML = `<div class="search-empty">No results for "<strong>${q}</strong>"</div>`;
+  } else {
+    results.innerHTML = matches.slice(0,8).map(m => `
+      <div class="search-result-item"
+           onclick="selectSubject('${m.course.id}','${m.sem.id}','${m.subj.id}');closeSearch()">
+        <div class="search-result-item__course" style="color:${m.course.color}">${m.course.shortTitle} · ${m.sem.title}</div>
+        <div class="search-result-item__title">${m.subj.icon} ${m.subj.title} — ${m.unit.title}</div>
+        <div class="search-result-item__snippet">${m.unit.notes.substring(0,90)}…</div>
+      </div>
+    `).join('');
+  }
+  results.classList.add('show');
+}
+
+function closeSearch() {
+  document.getElementById('searchResults').classList.remove('show');
+  document.getElementById('searchInput').value = '';
+}
+
+document.addEventListener('click', e => {
+  if (!document.getElementById('searchBox').contains(e.target)) closeSearch();
+});
+
+/* ═══════════════════════════════════════════════════════════════
+   NOTE MODAL
+═══════════════════════════════════════════════════════════════ */
+function showNote(title, notes) {
+  const modal = document.createElement('div');
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:999;display:flex;align-items:center;justify-content:center;padding:20px;';
+  modal.innerHTML = `
+    <div style="background:white;border-radius:16px;max-width:560px;width:100%;padding:28px;max-height:80vh;overflow-y:auto;position:relative">
+      <button onclick="this.closest('[style]').remove()" style="position:absolute;top:16px;right:16px;font-size:20px;color:#64748B;cursor:pointer;background:none;border:none;">✕</button>
+      <h3 style="font-family:'Montserrat',sans-serif;font-size:17px;font-weight:800;color:#0A1628;margin-bottom:12px;padding-right:30px;">${title}</h3>
+      <p style="font-size:14px;line-height:1.75;color:#334155;">${notes}</p>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  modal.addEventListener('click', e => { if(e.target===modal) modal.remove(); });
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PDF DOWNLOAD
+═══════════════════════════════════════════════════════════════ */
+function dlPDF(name) {
+  // In production: replace with actual PDF paths
+  alert(`PDF Download: "${name}"\n\n📌 Coming Soon!\nUpload your PDFs and update the pdfUrl in courses.js\n\nYou can host PDFs on Google Drive, Firebase Storage, or Cloudinary.`);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MOBILE SIDEBAR
+═══════════════════════════════════════════════════════════════ */
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SCROLL TOP
+═══════════════════════════════════════════════════════════════ */
+function setupScrollTop() {
+  window.addEventListener('scroll', () => {
+    document.getElementById('scrollTop').classList.toggle('show', window.scrollY > 300);
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   UTILS
+═══════════════════════════════════════════════════════════════ */
+function escJS(str) {
+  return str.replace(/'/g,"\'").replace(/\n/g,' ').replace(/"/g,'&quot;').substring(0,200);
+}
+
+function filterNorcet() {
+  selectCourse('bsc');
+  setTimeout(() => {
+    const el = document.getElementById('contentMain');
+    const banner = document.createElement('div');
+    banner.style.cssText = 'background:linear-gradient(135deg,#FF6B35,#FF8C42);color:white;padding:14px 24px;font-family:Montserrat;font-weight:700;font-size:14px;';
+    banner.innerHTML = '🎯 NORCET Mode — High-weightage topics highlighted! Focus on Pharmacology, Medical-Surgical, OBG, and Community Health.';
+    el.querySelector('.course-hero')?.after(banner);
+  }, 300);
+}
+</script>
+</body>
+</html>
